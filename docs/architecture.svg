@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="700" viewBox="0 0 940 700" role="img" aria-label="FastFeastETL data flow">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#57606a"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="940" height="700" fill="#ffffff"/>
+<text x="60" y="40" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#1f2328">FastFeastETL data flow</text>
+<text x="60" y="62" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">One main path from input files to the warehouse. Rejected rows leave it at validation, before any database write.</text>
+<rect x="60" y="80" width="440" height="52" rx="4" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
+<text x="74" y="104" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328">Input files</text>
+<text x="74" y="123" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328">batch CSV/JSON snapshots, stream micro-batch events</text>
+<rect x="60" y="156" width="440" height="52" rx="4" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
+<text x="74" y="180" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328">file_watcher + ingestion_runner</text>
+<text x="74" y="199" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328">file_reader; file_tracker MD5 idempotency</text>
+<rect x="60" y="232" width="440" height="52" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+<text x="74" y="256" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328">Schema validator</text>
+<text x="74" y="275" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328">columns, dtypes, nulls, categoricals (my layer)</text>
+<rect x="60" y="308" width="440" height="52" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+<text x="74" y="332" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328">Record validators</text>
+<text x="74" y="351" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328">nulls, duplicates, formats, ranges (my layer)</text>
+<rect x="60" y="384" width="440" height="52" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+<text x="74" y="408" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328">Orphan validator</text>
+<text x="74" y="427" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328">foreign keys via fk_checker, stream only (my layer)</text>
+<rect x="60" y="460" width="440" height="52" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+<text x="74" y="484" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328">PII handler</text>
+<text x="74" y="503" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328">SHA-256 hashing of sensitive columns (my layer)</text>
+<rect x="60" y="536" width="440" height="52" rx="4" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
+<text x="74" y="560" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328">Dim and fact loaders</text>
+<text x="74" y="579" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328">INSERT into PostgreSQL with ON CONFLICT</text>
+<rect x="60" y="612" width="440" height="52" rx="4" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
+<text x="74" y="636" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328">PostgreSQL DWH</text>
+<text x="74" y="655" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328">star schema, read by the Power BI dashboard</text>
+<line x1="280.0" y1="132" x2="280.0" y2="153" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="280.0" y1="208" x2="280.0" y2="229" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="280.0" y1="284" x2="280.0" y2="305" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="280.0" y1="360" x2="280.0" y2="381" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="280.0" y1="436" x2="280.0" y2="457" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="280.0" y1="512" x2="280.0" y2="533" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="280.0" y1="588" x2="280.0" y2="609" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="590" y="140" width="310" height="62" rx="4" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
+<text x="604" y="164" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328">pipeline_config.yaml</text>
+<text x="604" y="183" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328">drives every validator: file list,</text>
+<text x="604" y="198" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328">schemas and target tables</text>
+<line x1="590" y1="201" x2="508" y2="248" stroke="#57606a" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<rect x="590" y="384" width="310" height="64" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+<text x="604" y="408" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328">fault_handler to quarantine</text>
+<text x="604" y="427" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328">rejected rows as JSONB in Postgres,</text>
+<text x="604" y="442" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328">plus a CSV backup (my layer)</text>
+<line x1="545" y1="258" x2="545" y2="416" stroke="#57606a" stroke-width="1.5"/>
+<line x1="500" y1="258.0" x2="545" y2="258.0" stroke="#57606a" stroke-width="1.5"/>
+<line x1="500" y1="334.0" x2="545" y2="334.0" stroke="#57606a" stroke-width="1.5"/>
+<line x1="500" y1="410.0" x2="545" y2="410.0" stroke="#57606a" stroke-width="1.5"/>
+<line x1="545" y1="416" x2="587" y2="416" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="590" y="536" width="310" height="60" rx="4" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
+<text x="604" y="560" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328">pipeline_file_log</text>
+<text x="604" y="579" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328">per-file audit: success, failure,</text>
+<text x="604" y="594" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328">quarantine counts</text>
+<line x1="500" y1="562" x2="587" y2="566" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+</svg>
