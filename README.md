@@ -87,15 +87,14 @@ Input Files (batch/stream)
 ```
 FastFeastETL/
 ├── config/
-│   └── pipeline_config.yaml          # SINGLE SOURCE OF TRUTH
-│   ├── config_loader.py              # YAML config loading
-│   └── .env                          # Secrets (PGPASSWORD, SMTP_*, etc.)
+│   ├── pipeline_config.yaml          # SINGLE SOURCE OF TRUTH
+│   └── config_loader.py              # YAML config loading
 │
 ├── ingestion/
 │   ├── ingestion_runner.py           # Main orchestrator, entry point
 │   ├── file_watcher.py               # Batch + stream watchers (threads)
 │   ├── file_reader.py                # CSV/JSON parser
-│   ├── file_tracker.py               # SQLite idempotency via MD5
+│   └── file_tracker.py               # SQLite idempotency via MD5
 │
 ├── validation/
 │   ├── validation_runner.py          # Orchestrator (delegates to validators)
@@ -114,34 +113,33 @@ FastFeastETL/
 │   ├── fact_loader.py                # INSERT into fact tables + SLA calcs
 │   ├── fk_checker.py                 # Postgres FK lookups for orphan checks
 │   ├── quarantine_loader.py          # Write rejected rows to Postgres
-│   └── file_log.py                   # Write audit trail to pipeline_file_log
+│   ├── quarantine_retry.py           # Retry pass for quarantined rows
+│   ├── file_log.py                   # Write audit trail to pipeline_file_log
 │   └── master_seeder.py              # Cold-start dimension loader
-|   ├── quarantine_retry.py           # For true orphans
 │
 ├── utils/
-│   ├── logger.py                     # Structured logging
-│   └── alerter.py                    # SMTP notifications
-│   ├── sla_updater_job.py            # calculating SLA metrics from fact_ticket
-
-├── scripts/                                 
+│   ├── logger.py                     # Structured JSON logging
+│   ├── alerter.py                    # SMTP notifications
+│   └── sla_updater_job.py            # SLA metrics from fact_ticket
+│
+├── scripts/
 │   ├── generate_master_data.py       # Initialize dimensions
 │   ├── generate_batch_data.py        # Daily batch snapshots
 │   ├── generate_stream_data.py       # Hourly stream events
 │   ├── add_new_customers.py          # Add customers (orphan test)
 │   ├── add_new_drivers.py            # Add drivers (orphan test)
-│   ├── simulate_day.py               # Full day simulation
+│   └── simulate_day.py               # Full day simulation
 │
-├── data/
-│   ├── master/                       # Master dimension files (cold-start)
-│   ├── input/batch/                  # Batch input (YYYY-MM-DD/)
-│   ├── input/stream/                 # Stream input (YYYY-MM-DD/HH/)
-│   ├── quarantine/                   # CSV backup of rejected records
-│   ├── tracker/                      # SQLite idempotency DB
-│   └── logs/                         # Application logs (pipeline_YYYY-MM-DD.log)
+├── docs/
+│   ├── architecture.svg              # Architecture diagram
+│   ├── Transformation_summary.MD     # Transformation reference
+│   └── 1.UML-Diagram … 6.quarantine_retry   # Design diagrams (PNG + SVG)
 │
-└── main.py                           # Entry point (start/stop)
+├── logs/                             # Application logs (created at runtime)
+├── data/                             # master, input, quarantine, tracker (created at runtime)
+├── main.py                           # Entry point (start/stop)
+├── env.example                       # Environment variable template
 └── README.md                         # This file
-└── README_datawarehouse.md   
 ```
 
 ---
@@ -159,8 +157,10 @@ FastFeastETL/
 ```bash
 git clone <repo>
 cd FastFeastETL
-pip install -r requirements.txt
+pip install pandas psycopg2-binary pyyaml watchdog sqlalchemy
 ```
+
+There is no `requirements.txt` in the repository. Those five packages are the third-party imports across the code.
 
 ### Environment Setup
 
@@ -252,6 +252,8 @@ All background threads close cleanly, files in-flight are finished, and the data
 
 All behavior is controlled by `pipeline_config.yaml`. No code changes needed to add a file or modify a schema.
 
+The checked-in config defines 16 source schemas (13 batch dimensions, 3 stream facts) and 114 column definitions.
+
 ### Config Structure
 
 #### Database
@@ -329,8 +331,6 @@ alerting:
 ```
 
 ---
-
-## Module Guide
 
 ## Module Guide
 
@@ -767,7 +767,7 @@ WHERE rejection_stage = 'orphan'
   AND quarantined_at < NOW() - INTERVAL '24 hours';
 ```
 
-Example file: `stored_procedure_true_orphans.sql` (provided).
+The repository does not ship that procedure; it is a design the pipeline leaves to the operator.
 
 ### Error Handling & Alerts
 
@@ -1028,19 +1028,10 @@ ORDER BY total_dupes DESC;
 
 ### Logs
 
-Structured JSON logs in `logs/` (via `utils/logger.py`):
+Structured JSON logs in `logs/`, one object per line, written by `utils/logger.py`. Extra fields passed through `extra=` are merged into the same object:
 
 ```json
-{
-  "timestamp": "2024-01-15T10:23:45.123Z",
-  "level": "ERROR",
-  "logger": "validation.orphan_validator",
-  "message": "Found 5 orphans on 'customer_id' → dim_customer.customer_id",
-  "extra": {
-    "file_name": "orders.json",
-    "count": 5
-  }
-}
+{"time": "2026-02-22 06:01:23", "level": "ERROR", "module": "validation.orphan_validator", "msg": "Found 5 orphans on 'customer_id' → dim_customer.customer_id", "file_name": "orders.json", "count": 5}
 ```
 
 ### Health Checks
