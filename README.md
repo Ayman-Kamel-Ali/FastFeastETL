@@ -1,3 +1,16 @@
+> **This is a fork.** It is a fork of [omar-galaleldeen/FastFeastETL](https://github.com/omar-galaleldeen/FastFeastETL), a team project. The original repository is the upstream and holds the team's work; this fork exists so I can document the layer I built.
+>
+> **The layer I built: validation and quarantine.**
+>
+> - Configuration-driven validation: the file list, expected schemas and target tables come from `pipeline_config.yaml`, and `schema_registry.py` turns them into schema objects, so adding a source needs no code change. `validation_runner.py` sequences the checks.
+> - Three validation stages that run in memory before anything is written to the database: `schema_validator.py` (columns, data types, nullability, categorical values), the record validators for batch and stream files (nulls, duplicates, formats, ranges), and `orphan_validator.py`, which checks foreign keys through `fk_checker.py` so a stream event pointing at a customer, driver or restaurant that does not exist is rejected instead of loaded.
+> - Quarantine: `fault_handler.py` writes every rejected row to Postgres as JSONB and keeps a CSV backup, so a bad file can be audited and replayed rather than lost.
+> - PII hashing: `pii_handler.py` hashes sensitive columns with SHA-256 before the load, so raw personal data never reaches the warehouse tables.
+>
+> Everything else in this repository (file watching and ingestion, the dimension and fact loaders, SLA tracking, alerting and the dashboard) is my teammates' work.
+>
+> Architecture diagram: [docs/architecture.svg](docs/architecture.svg)
+
 # FastFeastETL
 
 A production-grade, near real-time data pipeline built for **FastFeast* — a rapidly growing food delivery platform. The pipeline extracts batch and micro-batch data from OLTP exports, validates and transforms it, loads it into a PostgreSQL dimensional model, runs OLAP analytics, efficiently processing both batch and micro-batch operational data. It extracts data from OLTP exports, performs comprehensive validation and transformation, loads the refined data into a PostgreSQL-based dimensional model, executes OLAP analytics, and ultimately feeds a Power BI dashboard for insightful visualization.
